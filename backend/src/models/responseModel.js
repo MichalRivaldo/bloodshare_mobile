@@ -48,4 +48,23 @@ async function updateStatus(id, status) {
   return result.affectedRows;
 }
 
-module.exports = { findByRequestAndDonor, findById, create, updateStatus };
+/** Ambil semua response untuk satu request (beserta data donor). */
+async function findByRequestId(requestId) {
+  const [rows] = await pool.query(
+    `SELECT
+       rr.id, rr.request_id, rr.donor_id, rr.pesan, rr.status, rr.created_at,
+       u.nama_lengkap AS donor_nama,
+       u.no_telepon   AS donor_telepon,
+       u.golongan_darah AS donor_golongan_darah,
+       u.rhesus       AS donor_rhesus,
+       u.kota         AS donor_kota
+     FROM request_responses rr
+     JOIN users u ON u.id = rr.donor_id
+     WHERE rr.request_id = ?
+     ORDER BY rr.created_at DESC`,
+    [requestId]
+  );
+  return rows;
+}
+
+module.exports = { findByRequestAndDonor, findById, findByRequestId, create, updateStatus };

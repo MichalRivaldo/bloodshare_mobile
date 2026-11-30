@@ -63,4 +63,30 @@ class BloodRequestService {
       throw Exception(body['message'] ?? 'Gagal merespon permintaan');
     }
   }
+
+  Future<List<Map<String, dynamic>>> getResponses(int requestId) async {
+    final response = await _client.getResponsesByRequest(requestId);
+    final body = response.data as Map<String, dynamic>;
+    if (response.statusCode == 200 && body['success'] == true) {
+      return List<Map<String, dynamic>>.from(body['data']['responses'] as List);
+    }
+    throw Exception(body['message'] ?? 'Gagal memuat daftar responden');
+  }
+
+  Future<void> updateResponseStatus(int responseId, String status) async {
+    final response = await _client.updateResponseStatus(responseId, status);
+    final body = response.data as Map<String, dynamic>;
+    if (response.statusCode != 200 || body['success'] != true) {
+      throw Exception(body['message'] ?? 'Gagal memperbarui status respon');
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getMatches(int requestId) async {
+    final response = await _client.getMatches(requestId);
+    final body = response.data as Map<String, dynamic>;
+    if (response.statusCode == 200 && body['success'] == true) {
+      return List<Map<String, dynamic>>.from(body['data']['matches'] as List);
+    }
+    throw Exception(body['message'] ?? 'Gagal memuat rekomendasi pendonor');
+  }
 }

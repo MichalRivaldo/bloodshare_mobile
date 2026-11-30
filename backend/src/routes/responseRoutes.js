@@ -3,9 +3,12 @@
 const { Router } = require('express');
 const { body }   = require('express-validator');
 const verifyToken = require('../middleware/verifyToken');
-const { respondToRequest, updateResponse } = require('../controllers/responseController');
+const { respondToRequest, updateResponse, getResponsesByRequest } = require('../controllers/responseController');
 
 const router = Router();
+
+// GET /api/requests/:id/responses
+router.get('/:id/responses', verifyToken, getResponsesByRequest);
 
 // POST /api/requests/:id/respond
 router.post('/:id/respond', verifyToken, [

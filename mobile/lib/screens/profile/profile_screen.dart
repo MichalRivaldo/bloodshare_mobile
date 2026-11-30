@@ -124,7 +124,30 @@ class ProfileScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: 16),
+
+            // Menu Edit Profil & Riwayat Donor
+            Card(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.edit_outlined, color: AppTheme.primary),
+                    title: const Text('Edit Profil', style: TextStyle(fontWeight: FontWeight.w600)),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/edit-profile'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.history, color: AppTheme.primary),
+                    title: const Text('Riwayat Donor Darah', style: TextStyle(fontWeight: FontWeight.w600)),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/donation-history'),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
 
             // Tombol Logout
             OutlinedButton.icon(

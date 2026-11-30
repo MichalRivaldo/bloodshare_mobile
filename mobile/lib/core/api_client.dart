@@ -77,9 +77,18 @@ class ApiClient {
   Future<Response> respondToRequest(int id, {String? pesan}) =>
       _dio.post('/api/requests/$id/respond', data: {'pesan': pesan});
 
+  Future<Response> getResponsesByRequest(int id) =>
+      _dio.get('/api/requests/$id/responses');
+
+  Future<Response> updateResponseStatus(int responseId, String status) =>
+      _dio.patch('/api/responses/$responseId', data: {'status': status});
+
   // ── Events ────────────────────────────────────────────────
   Future<Response> getEvents({Map<String, dynamic>? params}) =>
       _dio.get('/api/events', queryParameters: params);
+
+  Future<Response> createEvent(Map<String, dynamic> data) =>
+      _dio.post('/api/events', data: data);
 
   Future<Response> getEventById(int id) =>
       _dio.get('/api/events/$id');

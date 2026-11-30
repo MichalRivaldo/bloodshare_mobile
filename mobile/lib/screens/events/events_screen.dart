@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
 
@@ -77,6 +78,16 @@ class _EventsScreenState extends State<EventsScreen> {
       appBar: AppBar(
         title: const Text('Acara Donor Darah'),
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: AppTheme.primary,
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.add),
+        label: const Text('Buat Event'),
+        onPressed: () async {
+          final created = await context.push<bool>('/create-event');
+          if (created == true) _fetchEvents();
+        },
+      ),
       body: RefreshIndicator(
         onRefresh: _fetchEvents,
         child: _isLoading
@@ -113,7 +124,10 @@ class _EventsScreenState extends State<EventsScreen> {
                             margin: const EdgeInsets.only(bottom: 16),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                             elevation: 2,
-                            child: Padding(
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(16),
+                              onTap: () => context.push('/events/$id'),
+                              child: Padding(
                               padding: const EdgeInsets.all(16.0),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,6 +186,7 @@ class _EventsScreenState extends State<EventsScreen> {
                                   ),
                                 ],
                               ),
+                            ),
                             ),
                           );
                         },

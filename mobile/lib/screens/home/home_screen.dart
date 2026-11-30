@@ -5,6 +5,7 @@ import '../../core/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/blood_request_provider.dart';
 import '../../providers/donation_provider.dart';
+import '../../providers/notification_provider.dart';
 import '../../widgets/blood_badge.dart';
 import '../../widgets/request_card.dart';
 
@@ -22,6 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<DonationProvider>().fetchEligibility();
       context.read<BloodRequestProvider>().fetchRequests(refresh: true);
+      context.read<NotificationProvider>().startPolling();
     });
   }
 
@@ -34,17 +36,40 @@ class _HomeScreenState extends State<HomeScreen> {
     final user = auth.user;
     final eligibility = donation.eligibility;
 
+    final unreadCount = context.watch<NotificationProvider>().unreadCount;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('BloodShare'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.notifications_none),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Fitur notifikasi in-app siap di backend!')),
-              );
-            },
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.notifications_none),
+                onPressed: () => context.push('/notifications'),
+              ),
+              if (unreadCount > 0)
+                Positioned(
+                  right: 8,
+                  top: 8,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: Colors.amber,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      unreadCount > 9 ? '9+' : '$unreadCount',
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ],
       ),

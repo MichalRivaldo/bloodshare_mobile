@@ -173,4 +173,25 @@ async function updateResponse(req, res, next) {
   }
 }
 
-module.exports = { respondToRequest, updateResponse };
+// ─── GET /api/requests/:id/responses ────────────────────────────────────────
+async function getResponsesByRequest(req, res, next) {
+  try {
+    const requestId = Number(req.params.id);
+    const request   = await bloodRequestModel.findById(requestId);
+    if (!request) return sendError(res, { statusCode: 404, message: 'Permintaan tidak ditemukan.' });
+
+    const responses = await responseModel.findByRequestId(requestId);
+
+    // Jika bukan pemilik, hanya tampilkan respon milik user sendiri (jika ada)
+    if (request.requester_id !== req.user.id) {
+      const own = responses.filter((r) => r.donor_id === req.user.id);
+      return sendSuccess(res, { message: 'Status respon Anda.', data: { responses: own } });
+    }
+
+    return sendSuccess(res, { message: 'Daftar responden.', data: { responses } });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { respondToRequest, updateResponse, getResponsesByRequest };

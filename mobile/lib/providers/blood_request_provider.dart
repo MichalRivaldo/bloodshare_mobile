@@ -136,4 +136,36 @@ class BloodRequestProvider extends ChangeNotifier {
       return false;
     }
   }
+
+  Future<List<Map<String, dynamic>>> getResponses(int requestId) async {
+    try {
+      return await _service.getResponses(requestId);
+    } catch (e) {
+      _errorMessage = e.toString().replaceFirst('Exception: ', '');
+      notifyListeners();
+      return [];
+    }
+  }
+
+  Future<bool> updateResponseStatus(int responseId, String status) async {
+    try {
+      await _service.updateResponseStatus(responseId, status);
+      fetchRequests(refresh: true);
+      return true;
+    } catch (e) {
+      _errorMessage = e.toString().replaceFirst('Exception: ', '');
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getMatches(int requestId) async {
+    try {
+      return await _service.getMatches(requestId);
+    } catch (e) {
+      _errorMessage = e.toString().replaceFirst('Exception: ', '');
+      notifyListeners();
+      return [];
+    }
+  }
 }
