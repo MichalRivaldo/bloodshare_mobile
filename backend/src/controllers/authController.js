@@ -114,6 +114,14 @@ async function login(req, res, next) {
       return sendError(res, { statusCode: 401, message: 'Email atau password salah.' });
     }
 
+    // 4. Cek apakah akun aktif (tidak diblokir admin)
+    if (user.is_active === 0) {
+      return sendError(res, {
+        statusCode: 403,
+        message: 'Akun Anda telah dinonaktifkan/diblokir oleh admin.',
+      });
+    }
+
     // 4. Buat token & kirim response
     const token = signToken(user);
 

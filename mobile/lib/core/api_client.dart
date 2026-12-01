@@ -119,4 +119,18 @@ class ApiClient {
 
   Future<Response> markNotificationRead(int id) =>
       _dio.patch('/api/notifications/$id/read');
+
+  // ── Admin ─────────────────────────────────────────────────
+  Future<Response> getAdminUsers() => _dio.get('/api/admin/users');
+
+  Future<Response> setAdminUserStatus(int id, bool isActive) =>
+      _dio.patch('/api/admin/users/$id/status', data: {'is_active': isActive});
+
+  Future<Response> getAdminRequests() => _dio.get('/api/admin/requests');
+
+  Future<Response> deleteAdminRequest(int id) =>
+      _dio.delete('/api/admin/requests/$id');
+
+  Future<Response> deleteAdminEvent(int id) =>
+      _dio.delete('/api/admin/events/$id');
 }

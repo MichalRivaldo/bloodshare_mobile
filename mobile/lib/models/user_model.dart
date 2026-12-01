@@ -12,6 +12,7 @@ class UserModel {
   final int isDonorAktif;
   final String? lastDonorAt;
   final int totalDonasi;
+  final int isActive;
   final String role;
 
   const UserModel({
@@ -28,6 +29,7 @@ class UserModel {
     required this.isDonorAktif,
     this.lastDonorAt,
     required this.totalDonasi,
+    this.isActive = 1,
     required this.role,
   });
 
@@ -45,6 +47,7 @@ class UserModel {
     isDonorAktif:  json['is_donor_aktif'] as int? ?? 0,
     lastDonorAt:   json['last_donor_at'] as String?,
     totalDonasi:   json['total_donasi'] as int? ?? 0,
+    isActive:      json['is_active'] as int? ?? 1,
     role:          json['role'] as String? ?? 'user',
   );
 
@@ -62,8 +65,11 @@ class UserModel {
     'is_donor_aktif': isDonorAktif,
     'last_donor_at':  lastDonorAt,
     'total_donasi':   totalDonasi,
+    'is_active':      isActive,
     'role':           role,
   };
+
+  bool get isAdmin => role == 'admin';
 
   String get golonganDarahLabel =>
       golonganDarah != null && rhesus != null ? '$golonganDarah$rhesus' : '-';

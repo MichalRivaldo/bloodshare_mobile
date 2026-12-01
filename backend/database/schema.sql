@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `last_donor_at`   DATE              NULL     COMMENT 'Tanggal terakhir donor darah',
   `total_donasi`    SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   `is_verified`     TINYINT(1)        NOT NULL DEFAULT 0,
+  `is_active`       TINYINT(1)        NOT NULL DEFAULT 1 COMMENT '1=aktif, 0=diblokir admin',
   `role`            ENUM('user','admin') NOT NULL DEFAULT 'user',
   `created_at`      DATETIME          NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at`      DATETIME          NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

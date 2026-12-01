@@ -552,3 +552,31 @@ Cek apakah user saat ini layak untuk mendonor darah (jeda minimal 56 hari sejak 
 ```
 
 > Jika `lastDonorAt` adalah `null`, berarti user belum pernah donor → `isEligible: true`.
+
+
+---
+
+## 🛡️ Admin & Moderasi API
+
+> Semua endpoint di bawah wajib header `Authorization: Bearer <token>` dengan user yang memiliki `role = "admin"`.
+> Jika diakses oleh user biasa, server akan mengembalikan `403 Forbidden`.
+
+### GET /api/admin/users
+Ambil daftar seluruh pengguna beserta status aktif/blokir.
+
+### PATCH /api/admin/users/:id/status
+Blokir atau aktifkan kembali akun pengguna.
+
+**Request Body:**
+```json
+{ "is_active": false }
+```
+
+### GET /api/admin/requests
+Ambil seluruh daftar permintaan darah (termasuk yang kadaluarsa/dibatalkan) untuk moderasi.
+
+### DELETE /api/admin/requests/:id
+Hapus permintaan darah yang bermasalah atau spam.
+
+### DELETE /api/admin/events/:id
+Hapus acara donor darah yang bermasalah.

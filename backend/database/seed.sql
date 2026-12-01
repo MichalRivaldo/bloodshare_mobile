@@ -32,7 +32,7 @@ VALUES
   -- 9
   ('Ivan Gunawan',       'ivan.gunawan@email.com',    '$2b$10$KIX8X5k0pUQZvJTSvOeIZOoGQp7Q4R2tHk3LlNmQyXpWfVbCsDe6u', '081234567009', 'O',  '-', 'Bandung',    'Jl. Braga No. 9, Bandung',                    '1989-04-18', 'L', 0, '2026-11-01', 15, 1, 'user'),
   -- 10 (admin)
-  ('Admin BloodShare',   'admin@bloodshare.id',       '$2b$10$KIX8X5k0pUQZvJTSvOeIZOoGQp7Q4R2tHk3LlNmQyXpWfVbCsDe6u', '081234567000', 'O',  '+', 'Jakarta',    'Kantor BloodShare, Jakarta',                  '1990-01-01', 'L', 0, NULL,         0,  1, 'admin');
+  ('Admin BloodShare',   'admin@bloodshare.test',     '$2b$10$DTST7Z05umICTZ93bxJdCu1KV0DfQJXoGYe/EDaj4wDl3dP/fi4gi', '081234567000', 'O',  '+', 'Jakarta',    'Kantor BloodShare, Jakarta',                  '1990-01-01', 'L', 0, NULL,         0,  1, 'admin');
 
 
 -- ============================================================
