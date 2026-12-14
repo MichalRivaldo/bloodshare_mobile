@@ -90,6 +90,9 @@ class ApiClient {
   Future<Response> createEvent(Map<String, dynamic> data) =>
       _dio.post('/api/events', data: data);
 
+  Future<Response> deleteEvent(int id) =>
+      _dio.delete('/api/events/$id');
+
   Future<Response> getEventById(int id) =>
       _dio.get('/api/events/$id');
 

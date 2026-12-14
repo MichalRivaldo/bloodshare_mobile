@@ -27,8 +27,9 @@ const createEventValidation = [
 // ── Routes ─────────────────────────────────────────────────────
 router.get('/',          eventController.getEvents);
 router.post('/',         verifyToken, createEventValidation, eventController.createEvent);
-router.get('/:id',       eventController.getEventById);
-router.post('/:id/join', verifyToken, eventController.joinEvent);
+router.get('/:id',          eventController.getEventById);
+router.delete('/:id',       verifyToken, eventController.deleteEvent);
+router.post('/:id/join',    verifyToken, eventController.joinEvent);
 router.delete('/:id/join', verifyToken, eventController.leaveEvent);
 
 module.exports = router;

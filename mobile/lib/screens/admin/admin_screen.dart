@@ -16,13 +16,14 @@ class _AdminScreenState extends State<AdminScreen> with SingleTickerProviderStat
   Map<String, dynamic>? _stats;
   List<Map<String, dynamic>> _users = [];
   List<Map<String, dynamic>> _requests = [];
+  List<Map<String, dynamic>> _events = [];
   bool _isLoading = true;
   String? _error;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
     _loadAll();
   }
 
@@ -43,17 +44,20 @@ class _AdminScreenState extends State<AdminScreen> with SingleTickerProviderStat
         ApiClient.instance.getStats(),
         ApiClient.instance.getAdminUsers(),
         ApiClient.instance.getAdminRequests(),
+        ApiClient.instance.getEvents(params: {'limit': 50}),
       ]);
 
-      final statsBody = results[0].data as Map<String, dynamic>;
-      final usersBody = results[1].data as Map<String, dynamic>;
-      final reqsBody  = results[2].data as Map<String, dynamic>;
+      final statsBody  = results[0].data as Map<String, dynamic>;
+      final usersBody  = results[1].data as Map<String, dynamic>;
+      final reqsBody   = results[2].data as Map<String, dynamic>;
+      final eventsBody = results[3].data as Map<String, dynamic>;
 
       if (!mounted) return;
       setState(() {
         _stats    = statsBody['success'] == true ? statsBody['data'] as Map<String, dynamic> : null;
         _users    = usersBody['success'] == true ? List<Map<String, dynamic>>.from(usersBody['data']['users'] as List) : [];
         _requests = reqsBody['success'] == true ? List<Map<String, dynamic>>.from(reqsBody['data']['requests'] as List) : [];
+        _events   = eventsBody['success'] == true ? List<Map<String, dynamic>>.from(eventsBody['data']['events'] as List) : [];
         _isLoading = false;
       });
     } catch (e) {
@@ -148,6 +152,7 @@ class _AdminScreenState extends State<AdminScreen> with SingleTickerProviderStat
             Tab(icon: Icon(Icons.bar_chart), text: 'Statistik'),
             Tab(icon: Icon(Icons.people), text: 'User'),
             Tab(icon: Icon(Icons.bloodtype), text: 'Permintaan'),
+            Tab(icon: Icon(Icons.event), text: 'Event'),
           ],
         ),
       ),
@@ -170,6 +175,7 @@ class _AdminScreenState extends State<AdminScreen> with SingleTickerProviderStat
                     _buildStatsTab(),
                     _buildUsersTab(),
                     _buildRequestsTab(),
+                    _buildEventsTab(),
                   ],
                 ),
     );
@@ -331,6 +337,81 @@ class _AdminScreenState extends State<AdminScreen> with SingleTickerProviderStat
           );
         },
       ),
+    );
+  }
+
+  Future<void> _deleteEvent(int eventId) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Hapus Event?'),
+        content: const Text('Event donor yang bermasalah akan dihapus permanen.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.error),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+
+    try {
+      final res = await ApiClient.instance.deleteAdminEvent(eventId);
+      final body = res.data as Map<String, dynamic>;
+      if (!mounted) return;
+      if (res.statusCode == 200 && body['success'] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Event dihapus'), backgroundColor: Colors.green),
+        );
+        _loadAll();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(body['message'] ?? 'Gagal menghapus'), backgroundColor: AppTheme.error),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString()), backgroundColor: AppTheme.error),
+      );
+    }
+  }
+
+  Widget _buildEventsTab() {
+    return RefreshIndicator(
+      onRefresh: _loadAll,
+      child: _events.isEmpty
+          ? const Center(child: Text('Belum ada acara donor.'))
+          : ListView.builder(
+              padding: const EdgeInsets.all(12),
+              itemCount: _events.length,
+              itemBuilder: (context, index) {
+                final e = _events[index];
+                final id = e['id'] as int;
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    leading: const CircleAvatar(
+                      backgroundColor: Color(0xFFFFEBEE),
+                      child: Icon(Icons.event, color: AppTheme.primary),
+                    ),
+                    title: Text(e['judul'] ?? '-', style: const TextStyle(fontWeight: FontWeight.bold)),
+                    subtitle: Text(
+                      '${e['nama_lokasi']} (${e['kota']})\nPeserta: ${e['jumlah_peserta'] ?? 0} / ${e['kuota'] ?? 0}',
+                    ),
+                    isThreeLine: true,
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline, color: AppTheme.error),
+                      tooltip: 'Hapus Event',
+                      onPressed: () => _deleteEvent(id),
+                    ),
+                  ),
+                );
+              },
+            ),
     );
   }
 }

@@ -130,4 +130,22 @@ async function leaveEvent(req, res, next) {
   }
 }
 
-module.exports = { getEvents, createEvent, getEventById, joinEvent, leaveEvent };
+/** DELETE /api/events/:id (pembuat event atau admin) */
+async function deleteEvent(req, res, next) {
+  try {
+    const eventId = Number(req.params.id);
+    const event   = await eventModel.findById(eventId);
+    if (!event) {
+      return sendError(res, { statusCode: 404, message: 'Event tidak ditemukan.', data: null });
+    }
+    if (event.organizer_id !== req.user.id && req.user.role !== 'admin') {
+      return sendError(res, { statusCode: 403, message: 'Anda tidak berhak menghapus event ini.', data: null });
+    }
+    await eventModel.deleteById(eventId);
+    return sendSuccess(res, { message: 'Event berhasil dihapus.', data: null });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { getEvents, createEvent, getEventById, joinEvent, leaveEvent, deleteEvent };

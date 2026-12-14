@@ -138,4 +138,13 @@ async function removeParticipant(eventId, userId) {
   );
 }
 
-module.exports = { findAll, findById, create, countParticipants, findParticipant, addParticipant, removeParticipant };
+/**
+ * Hapus event berdasarkan ID.
+ * @param {number} id
+ */
+async function deleteById(id) {
+  const [result] = await pool.query(`DELETE FROM donor_events WHERE id = ?`, [id]);
+  return result.affectedRows;
+}
+
+module.exports = { findAll, findById, create, countParticipants, findParticipant, addParticipant, removeParticipant, deleteById };
