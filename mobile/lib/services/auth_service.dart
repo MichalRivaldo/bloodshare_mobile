@@ -44,7 +44,10 @@ class AuthService {
     final response = await _client.toggleAvailability();
     final body = response.data as Map<String, dynamic>;
     if (response.statusCode == 200 && body['success'] == true) {
-      return (body['data']['is_donor_aktif'] as int) == 1;
+      final val = body['data']['is_donor_aktif'];
+      if (val is bool) return val;
+      if (val is num) return val.toInt() == 1;
+      return false;
     }
     throw Exception(body['message'] ?? 'Gagal mengubah ketersediaan donor');
   }
