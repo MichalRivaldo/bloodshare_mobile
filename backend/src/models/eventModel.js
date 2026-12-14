@@ -118,7 +118,9 @@ async function findParticipant(eventId, userId) {
  */
 async function addParticipant(eventId, userId) {
   const [result] = await pool.query(
-    `INSERT INTO event_participants (event_id, user_id, status) VALUES (?, ?, 'terdaftar')`,
+    `INSERT INTO event_participants (event_id, user_id, status)
+     VALUES (?, ?, 'terdaftar')
+     ON DUPLICATE KEY UPDATE status = 'terdaftar', updated_at = NOW()`,
     [eventId, userId],
   );
   return result.insertId;
