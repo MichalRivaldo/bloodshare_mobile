@@ -177,7 +177,19 @@ class _AdminScreenState extends State<AdminScreen> with SingleTickerProviderStat
 
   Widget _buildStatsTab() {
     final s = _stats ?? {};
-    final distribusi = (s['distribusi_golongan'] as List?) ?? [];
+    final rawDistribusi = s['distribusi_golongan'] ?? s['distribusi_golongan_darah'];
+    final List<Map<String, dynamic>> distribusi = [];
+    if (rawDistribusi is List) {
+      for (final item in rawDistribusi) {
+        if (item is Map) {
+          distribusi.add(Map<String, dynamic>.from(item));
+        }
+      }
+    } else if (rawDistribusi is Map) {
+      rawDistribusi.forEach((key, value) {
+        distribusi.add({'golongan_darah': key.toString(), 'jumlah': value});
+      });
+    }
 
     return RefreshIndicator(
       onRefresh: _loadAll,
