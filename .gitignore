@@ -111,4 +111,6 @@ desktop.ini
 *.bak
 *.swp
 *~
+docs/*.docx
+docs/*.png
 
