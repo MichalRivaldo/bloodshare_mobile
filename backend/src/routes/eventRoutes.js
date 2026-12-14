@@ -13,8 +13,14 @@ const createEventValidation = [
   body('judul').notEmpty().withMessage('Judul wajib diisi.'),
   body('nama_lokasi').notEmpty().withMessage('Nama lokasi wajib diisi.'),
   body('kota').notEmpty().withMessage('Kota wajib diisi.'),
-  body('tanggal_mulai').isDate().withMessage('Tanggal mulai harus berupa tanggal valid (YYYY-MM-DD).'),
-  body('tanggal_selesai').isDate().withMessage('Tanggal selesai harus berupa tanggal valid (YYYY-MM-DD).'),
+  body('tanggal_mulai')
+    .notEmpty()
+    .custom((v) => !Number.isNaN(Date.parse(v)))
+    .withMessage('Tanggal mulai harus berupa tanggal/waktu yang valid.'),
+  body('tanggal_selesai')
+    .notEmpty()
+    .custom((v) => !Number.isNaN(Date.parse(v)))
+    .withMessage('Tanggal selesai harus berupa tanggal/waktu yang valid.'),
   body('kuota').isInt({ min: 1 }).withMessage('Kuota harus berupa angka positif.'),
 ];
 
