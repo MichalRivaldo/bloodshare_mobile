@@ -159,23 +159,24 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                           ),
                         ),
                       const SizedBox(height: 24),
-                      ElevatedButton.icon(
-                        onPressed: _actionLoading ? null : () => _toggleJoin(false),
-                        icon: const Icon(Icons.check_circle_outline),
-                        label: const Text('Daftar Ikuti Acara'),
-                      ),
-                      const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        onPressed: _actionLoading ? null : () => _toggleJoin(true),
-                        icon: const Icon(Icons.cancel_outlined, color: AppTheme.error),
-                        label: const Text(
-                          'Batalkan Pendaftaran',
-                          style: TextStyle(color: AppTheme.error),
+                      if ((_event!['is_joined'] ?? 0) == 1)
+                        OutlinedButton.icon(
+                          onPressed: _actionLoading ? null : () => _toggleJoin(true),
+                          icon: const Icon(Icons.cancel_outlined, color: AppTheme.error),
+                          label: const Text(
+                            'Batalkan Pendaftaran',
+                            style: TextStyle(color: AppTheme.error),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: AppTheme.error),
+                          ),
+                        )
+                      else
+                        ElevatedButton.icon(
+                          onPressed: _actionLoading ? null : () => _toggleJoin(false),
+                          icon: const Icon(Icons.check_circle_outline),
+                          label: const Text('Daftar Ikuti Acara'),
                         ),
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: AppTheme.error),
-                        ),
-                      ),
                     ],
                   ),
                 ),

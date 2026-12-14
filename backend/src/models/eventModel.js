@@ -6,29 +6,40 @@ const { pool } = require('../config/db');
  * List events dengan filter dan pagination.
  * @param {{ kota?: string, status?: string, page?: number, limit?: number }} opts
  */
-async function findAll({ kota, status, page = 1, limit = 10 } = {}) {
+async function findAll({ kota, status, page = 1, limit = 10, userId = null } = {}) {
   const offset = (page - 1) * limit;
   const conditions = [];
   const values = [];
 
   if (kota) {
-    conditions.push('kota = ?');
+    conditions.push('e.kota = ?');
     values.push(kota);
   }
   if (status) {
-    conditions.push('status = ?');
+    conditions.push('e.status = ?');
     values.push(status);
   }
 
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
-  const countSql = `SELECT COUNT(*) AS total FROM donor_events ${where}`;
-  const dataSql  = `SELECT * FROM donor_events ${where} ORDER BY tanggal_mulai ASC LIMIT ? OFFSET ?`;
+  const countSql = `SELECT COUNT(*) AS total FROM donor_events e ${where}`;
+  const dataSql  = `
+    SELECT e.*,
+           (SELECT COUNT(*) FROM event_participants WHERE event_id = e.id AND status != 'dibatalkan') AS jumlah_peserta,
+           ${userId ? `(SELECT COUNT(*) FROM event_participants WHERE event_id = e.id AND user_id = ? AND status != 'dibatalkan')` : '0'} AS is_joined
+    FROM donor_events e
+    ${where}
+    ORDER BY e.tanggal_mulai ASC
+    LIMIT ? OFFSET ?
+  `;
 
   const [countRows] = await pool.query(countSql, values);
   const total = countRows[0].total;
 
-  const [rows] = await pool.query(dataSql, [...values, Number(limit), Number(offset)]);
+  const queryParams = userId
+    ? [Number(userId), ...values, Number(limit), Number(offset)]
+    : [...values, Number(limit), Number(offset)];
+  const [rows] = await pool.query(dataSql, queryParams);
 
   return { events: rows, total };
 }
@@ -36,15 +47,18 @@ async function findAll({ kota, status, page = 1, limit = 10 } = {}) {
 /**
  * Detail event + jumlah peserta aktif.
  * @param {number} id
+ * @param {number|null} userId
  */
-async function findById(id) {
+async function findById(id, userId = null) {
   const sql = `
     SELECT e.*,
-           (SELECT COUNT(*) FROM event_participants WHERE event_id = e.id AND status != 'dibatalkan') AS jumlah_peserta
+           (SELECT COUNT(*) FROM event_participants WHERE event_id = e.id AND status != 'dibatalkan') AS jumlah_peserta,
+           ${userId ? `(SELECT COUNT(*) FROM event_participants WHERE event_id = e.id AND user_id = ? AND status != 'dibatalkan')` : '0'} AS is_joined
     FROM donor_events e
     WHERE e.id = ?
   `;
-  const [rows] = await pool.query(sql, [id]);
+  const params = userId ? [Number(userId), id] : [id];
+  const [rows] = await pool.query(sql, params);
   return rows[0] || null;
 }
 

@@ -49,19 +49,27 @@ class _EventsScreenState extends State<EventsScreen> {
     }
   }
 
-  Future<void> _joinEvent(int id) async {
+  Future<void> _toggleJoin(int id, bool isJoined) async {
     try {
-      final res = await ApiClient.instance.joinEvent(id);
+      final res = isJoined
+          ? await ApiClient.instance.leaveEvent(id)
+          : await ApiClient.instance.joinEvent(id);
       final body = res.data as Map<String, dynamic>;
       if (!mounted) return;
       if (res.statusCode == 201 || res.statusCode == 200) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Berhasil mendaftar ke acara donor darah!'), backgroundColor: Colors.green),
+          SnackBar(
+            content: Text(
+              body['message'] ??
+                  (isJoined ? 'Pendaftaran dibatalkan.' : 'Berhasil mendaftar ke acara donor darah!'),
+            ),
+            backgroundColor: isJoined ? Colors.orange : Colors.green,
+          ),
         );
         _fetchEvents();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(body['message'] ?? 'Gagal mendaftar'), backgroundColor: AppTheme.error),
+          SnackBar(content: Text(body['message'] ?? 'Gagal memproses'), backgroundColor: AppTheme.error),
         );
       }
     } catch (e) {
@@ -117,6 +125,7 @@ class _EventsScreenState extends State<EventsScreen> {
                           final kota = ev['kota'] as String? ?? '-';
                           final kuota = ev['kuota'] ?? 0;
                           final peserta = ev['jumlah_peserta'] ?? 0;
+                          final isJoined = (ev['is_joined'] ?? 0) == 1;
                           final tglMulai = ev['tanggal_mulai'] as String? ?? '';
                           final id = ev['id'] as int;
 
@@ -126,7 +135,10 @@ class _EventsScreenState extends State<EventsScreen> {
                             elevation: 2,
                             child: InkWell(
                               borderRadius: BorderRadius.circular(16),
-                              onTap: () => context.push('/events/$id'),
+                              onTap: () async {
+                                await context.push('/events/$id');
+                                _fetchEvents();
+                              },
                               child: Padding(
                               padding: const EdgeInsets.all(16.0),
                               child: Column(
@@ -177,13 +189,26 @@ class _EventsScreenState extends State<EventsScreen> {
                                     ],
                                   ),
                                   const SizedBox(height: 12),
-                                  ElevatedButton(
-                                    onPressed: () => _joinEvent(id),
-                                    style: ElevatedButton.styleFrom(
-                                      minimumSize: const Size(double.infinity, 40),
-                                    ),
-                                    child: const Text('Daftar Ikuti Acara'),
-                                  ),
+                                  isJoined
+                                      ? OutlinedButton.icon(
+                                          onPressed: () => _toggleJoin(id, true),
+                                          icon: const Icon(Icons.check_circle, color: Colors.green, size: 18),
+                                          label: const Text(
+                                            'Sudah Terdaftar (Batalkan)',
+                                            style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold),
+                                          ),
+                                          style: OutlinedButton.styleFrom(
+                                            minimumSize: const Size(double.infinity, 40),
+                                            side: const BorderSide(color: Colors.green),
+                                          ),
+                                        )
+                                      : ElevatedButton(
+                                          onPressed: () => _toggleJoin(id, false),
+                                          style: ElevatedButton.styleFrom(
+                                            minimumSize: const Size(double.infinity, 40),
+                                          ),
+                                          child: const Text('Daftar Ikuti Acara'),
+                                        ),
                                 ],
                               ),
                             ),

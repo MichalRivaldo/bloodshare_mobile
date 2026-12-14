@@ -1,17 +1,31 @@
 'use strict';
 
+const jwt = require('jsonwebtoken');
 const { validationResult } = require('express-validator');
 const eventModel = require('../models/eventModel');
 const { sendSuccess, sendError, createError } = require('../utils/response');
+
+/** Ekstrak userId dari Bearer token jika ada (opsional untuk route publik). */
+function getOptionalUserId(req) {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+    const decoded = jwt.verify(authHeader.split(' ')[1], process.env.JWT_SECRET);
+    return decoded.id || null;
+  } catch (_) {
+    return null;
+  }
+}
 
 /** GET /api/events */
 async function getEvents(req, res, next) {
   try {
     const { kota, status } = req.query;
-    const page  = parseInt(req.query.page, 10)  || 1;
-    const limit = parseInt(req.query.limit, 10) || 10;
+    const page   = parseInt(req.query.page, 10)  || 1;
+    const limit  = parseInt(req.query.limit, 10) || 10;
+    const userId = getOptionalUserId(req);
 
-    const { events, total } = await eventModel.findAll({ kota, status, page, limit });
+    const { events, total } = await eventModel.findAll({ kota, status, page, limit, userId });
 
     return sendSuccess(res, {
       message: 'Daftar event donor darah.',
@@ -56,7 +70,8 @@ async function createEvent(req, res, next) {
 /** GET /api/events/:id */
 async function getEventById(req, res, next) {
   try {
-    const event = await eventModel.findById(req.params.id);
+    const userId = getOptionalUserId(req);
+    const event = await eventModel.findById(req.params.id, userId);
     if (!event) {
       return sendError(res, { statusCode: 404, message: 'Event tidak ditemukan.', data: null });
     }
